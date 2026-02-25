@@ -1,0 +1,50 @@
+﻿@model NonoTahonaWebApp.Models.AppSetting
+
+@{
+    ViewData["Title"] = "Manage Application Settings";
+}
+
+<div class="container mt-5">
+    <h1 class="text-center text-danger mb-4">@ViewData["Title"]</h1>
+
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow-lg p-4 rounded-lg border-0">
+                <div class="card-body">
+                    <h3 class="card-title text-dark mb-4">Shipping Fee Configuration</h3>
+
+                    <form asp-action="ManageSettings" method="post">
+                        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+                        <input type="hidden" asp-for="Key" /> @* Hidden field for the setting key *@
+
+                        <div class="form-group mb-3">
+                            <label asp-for="Value" class="form-label text-secondary">Shipping Fee (₦)</label>
+                            <input asp-for="Value" class="form-control rounded-pill p-3 border-gray-300 focus:ring-blue-500 focus:border-blue-500" type="number" step="0.01" />
+                            <span asp-validation-for="Value" class="text-danger mt-1 d-block"></span>
+                        </div>
+
+                        <div class="form-group mb-4">
+                            <label asp-for="Description" class="form-label text-secondary"></label>
+                            <textarea asp-for="Description" class="form-control rounded-lg p-3 border-gray-300 focus:ring-blue-500 focus:border-blue-500" rows="2"></textarea>
+                            <span asp-validation-for="Description" class="text-danger mt-1 d-block"></span>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary btn-lg rounded-pill shadow-sm">Save Shipping Fee</button>
+                        </div>
+                    </form>
+
+                    <div class="text-center mt-4">
+                        <a asp-controller="Admin" asp-action="Index" class="text-info text-decoration-none">Back to Admin Dashboard</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

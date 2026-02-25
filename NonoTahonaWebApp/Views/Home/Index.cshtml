@@ -1,0 +1,119 @@
+﻿@model IEnumerable<NonoTahonaWebApp.Models.Product>
+
+@{
+    ViewData["Title"] = "Home - NONO's TAHONA";
+}
+
+<!-- Hero Section 1: Enjoy Your Delicious Cake -->
+<section class="container mx-auto my-12 py-16 px-4 md:px-8 bg-purple-50 rounded-3xl shadow-xl flex flex-col md:flex-row items-center justify-between space-y-8 md:space-y-0 md:space-x-12">
+    <div class="text-center md:text-left md:w-1/2">
+        <h1 class="text-4xl md:text-6xl font-extrabold text-purple-800 leading-tight mb-4">
+            Enjoy your <span class="text-purple-600">Delicious Cake</span>
+        </h1>
+        <p class="text-lg md:text-xl text-gray-700 mb-8 max-w-xl md:max-w-none mx-auto">
+            Welcome to NONO's TAHONA! We bake with passion, ensuring every bite is a delightful experience. Our cakes are crafted with the finest ingredients for your ultimate enjoyment.
+        </p>
+        <a asp-controller="Products" asp-action="Index" class="btn btn-primary text-lg px-8 py-3 rounded-full shadow-lg hover:shadow-xl transition duration-300 ease-in-out transform hover:-translate-y-1">Explore Our Cakes</a>
+    </div>
+    <div class="md:w-1/2 flex justify-center md:justify-end">
+        <img src="https://placehold.co/500x350/E9D5FF/8B5CF6?text=Delicious+Cake" alt="Delicious Cake" class="rounded-3xl shadow-2xl max-w-full h-auto border-4 border-purple-300" />
+    </div>
+</section>
+
+<!-- Our Best Favorite Cake Section -->
+<section class="container mx-auto my-12 py-12 px-4 md:px-8 text-center">
+    <h2 class="text-3xl md:text-5xl font-extrabold text-purple-800 mb-4">Our Best Favorite Cakes</h2>
+    <p class="text-lg text-gray-700 mb-12 max-w-2xl mx-auto">
+        Discover our most loved and highly-rated cakes, chosen by our customers for their irresistible taste and exquisite design. Each cake is a masterpiece!
+    </p>
+
+    @if (Model != null && Model.Any())
+    {
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+            @foreach (var product in Model.Take(6)) // Display top 6 products
+            {
+                <div class="bg-white rounded-xl shadow-lg hover:shadow-xl transition-shadow duration-300 ease-in-out p-6 flex flex-col items-center text-center transform hover:-translate-y-2">
+                    <img src="@product.ImageUrl" alt="@product.Name" class="w-full max-w-[250px] h-40 object-cover rounded-lg mb-4 shadow-md border border-gray-200" onerror="this.onerror=null;this.src='https://placehold.co/250x160/cccccc/333333?text=Nono\'s+Cake';" />
+                    <h3 class="text-xl font-semibold text-purple-700 mb-2">@product.Name</h3>
+                    <p class="text-lg font-bold text-green-600 mb-4">@product.Price.ToString("C")</p>
+                    <div class="flex space-x-3 mt-auto">
+                        @* Added mt-auto to push buttons to bottom *@
+                        <a asp-controller="Products" asp-action="Details" asp-route-id="@product.Id" class="btn btn-outline-info px-5 py-2 rounded-full hover:bg-info hover:text-white transition duration-300">View Details</a>
+                        @if (User.Identity!.IsAuthenticated)
+                        {
+                            <form asp-controller="Products" asp-action="AddToCart" method="post">
+                                <input type="hidden" name="productId" value="@product.Id" />
+                                <input type="hidden" name="quantity" value="1" />
+                                <button type="submit" class="btn btn-primary px-5 py-2 rounded-full shadow-sm hover:shadow-md transition duration-300">Add to Cart</button>
+                            </form>
+                        }
+                        else
+                        {
+                            <a asp-action="Login" asp-controller="Users" class="btn btn-primary px-5 py-2 rounded-full shadow-sm hover:shadow-md transition duration-300">Login to Add</a>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="bg-blue-50 text-blue-800 p-8 rounded-xl shadow-md mt-5">
+            <p class="text-lg font-medium">No featured cakes available right now. Check out our <a asp-controller="Products" asp-action="Index" class="text-blue-600 hover:underline">full products list</a>!</p>
+        </div>
+    }
+</section>
+
+<!-- Hero Section 2: The Best Quality of Cake -->
+<section class="container mx-auto my-12 py-16 px-4 md:px-8 bg-purple-100 rounded-3xl shadow-xl flex flex-col md:flex-row-reverse items-center justify-between space-y-8 md:space-y-0 md:space-x-12 md:space-x-reverse">
+    @* Adjusted width distribution for better text visibility and added md:space-x-reverse *@
+    <div class="text-center md:text-left md:w-3/5">
+        <h2 class="text-4xl md:text-6xl font-extrabold text-purple-800 leading-tight mb-4">
+            The best quality of Cake for your <span class="text-purple-600">health</span>
+        </h2>
+        <p class="text-lg md:text-xl text-gray-700 mb-8 max-w-xl md:max-w-none mx-auto">
+            At NONO's TAHONA, we prioritize your well-being. Our cakes are made with premium, wholesome ingredients, ensuring not just delicious taste but also a healthier indulgence.
+        </p>
+        <a asp-controller="Home" asp-action="Privacy" class="btn btn-primary text-lg px-8 py-3 rounded-full shadow-lg hover:shadow-xl transition duration-300 ease-in-out transform hover:-translate-y-1">Learn More</a>
+    </div>
+    <div class="md:w-1/2 flex justify-center md:justify-end">
+        <img src="https://placehold.co/500x350/D1C4E9/673AB7?text=Healthy+Cake" alt="Healthy Cake" class="rounded-3xl shadow-2xl max-w-full h-auto border-4 border-purple-300" />
+    </div>
+</section>
+
+<!-- Feedback Section -->
+<section class="container mx-auto my-12 py-12 px-4 md:px-8 text-center">
+    <h2 class="text-3xl md:text-5xl font-extrabold text-purple-800 mb-8">What Our Customers Say</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <div class="bg-white rounded-xl shadow-lg hover:shadow-xl transition-shadow duration-300 ease-in-out p-8 flex flex-col items-center text-center transform hover:-translate-y-2">
+            <div class="flex items-center justify-center mb-6">
+                <img src="https://placehold.co/80x80/FFD180/8B5CF6?text=JD" alt="Customer Jane Doe" class="rounded-full w-20 h-20 object-cover mr-4 shadow-md border-2 border-purple-200" />
+                <div>
+                    <h4 class="font-semibold text-purple-700 text-xl">Jane Doe</h4>
+                    <p class="text-sm text-gray-500">Avid Cake Lover</p>
+                </div>
+            </div>
+            <p class="text-gray-700 italic text-lg leading-relaxed">"The best cakes I've ever tasted! So moist and flavorful. NONO's TAHONA is my new go-to for all celebrations."</p>
+        </div>
+        <div class="bg-white rounded-xl shadow-lg hover:shadow-xl transition-shadow duration-300 ease-in-out p-8 flex flex-col items-center text-center transform hover:-translate-y-2">
+            <div class="flex items-center justify-center mb-6">
+                <img src="https://placehold.co/80x80/C8E6C9/4CAF50?text=SM" alt="Customer Sam Miller" class="rounded-full w-20 h-20 object-cover mr-4 shadow-md border-2 border-green-200" />
+                <div>
+                    <h4 class="font-semibold text-purple-700 text-xl">Sam Miller</h4>
+                    <p class="text-sm text-gray-500">Regular Customer</p>
+                </div>
+            </div>
+            <p class="text-gray-700 italic text-lg leading-relaxed">"Their customer service is as sweet as their cakes! Always fresh, always delicious. Highly recommend the Red Velvet!"</p>
+        </div>
+        <div class="bg-white rounded-xl shadow-lg hover:shadow-xl transition-shadow duration-300 ease-in-out p-8 flex flex-col items-center text-center transform hover:-translate-y-2">
+            <div class="flex items-center justify-center mb-6">
+                <img src="https://placehold.co/80x80/B2EBF2/00BCD4?text=AL" alt="Customer Anna Lee" class="rounded-full w-20 h-20 object-cover mr-4 shadow-md border-2 border-blue-200" />
+                <div>
+                    <h4 class="font-semibold text-purple-700 text-xl">Anna Lee</h4>
+                    <p class="text-sm text-gray-500">Happy Mom</p>
+                </div>
+            </div>
+            <p class="text-gray-700 italic text-lg leading-relaxed">"My kids absolutely love the vanilla bean cake. It's become a staple for every birthday. Quality and taste are unmatched!"</p>
+        </div>
+    </div>
+</section>

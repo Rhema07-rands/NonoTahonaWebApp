@@ -1,0 +1,76 @@
+﻿@model NonoTahonaWebApp.Models.User
+@using System.Security.Claims 
+
+@{
+    ViewData["Title"] = "My Profile";
+    // Check if the current logged-in user is an admin using the correct ClaimsPrincipal method
+    bool isAdmin = User.IsInRole("Admin");
+    // Get the ID of the currently logged-in user from ClaimsPrincipal
+    var currentLoggedInUserIdString = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+    int currentLoggedInUserId = 0;
+    int.TryParse(currentLoggedInUserIdString, out currentLoggedInUserId);
+
+    // Check if the current user is viewing their own profile
+    bool isOwnProfile = (currentLoggedInUserId == Model.Id);
+}
+
+<div class="container mx-auto px-4 my-8 flex-grow">
+    @if (Model != null)
+    {
+        <div class="max-w-md mx-auto bg-white shadow-lg rounded-xl p-6">
+            <div class="text-center mb-6">
+                @* Profile Picture (Initial of Username) *@
+                <div class="w-24 h-24 bg-purple-600 text-white rounded-full flex items-center justify-center text-5xl font-bold mx-auto mb-4 border-4 border-purple-300">
+                    @(Model.Username.Length > 0 ? Model.Username.Substring(0, 1).ToUpper() : "?")
+                </div>
+                <h1 class="text-3xl font-bold text-gray-800">@Model.Username</h1>
+                @if (isAdmin && !isOwnProfile)
+                {
+                    <p class="text-gray-500 text-sm">(Admin View)</p>
+                }
+            </div>
+
+            <div class="space-y-4">
+                <div class="flex justify-between items-center border-b pb-2 border-gray-200">
+                    <span class="text-gray-600 font-medium">Username:</span>
+                    <span class="text-gray-800">@Html.DisplayFor(model => model.Username)</span>
+                </div>
+                <div class="flex justify-between items-center border-b pb-2 border-gray-200">
+                    <span class="text-gray-600 font-medium">Email:</span>
+                    <span class="text-gray-800">@Html.DisplayFor(model => model.Email)</span>
+                </div>
+                <div class="flex justify-between items-center border-b pb-2 border-gray-200">
+                    <span class="text-gray-600 font-medium">Joined On:</span>
+                    <span class="text-gray-800">@Html.DisplayFor(model => model.CreatedAt)</span>
+                </div>
+                <div class="flex justify-between items-center border-b pb-2 border-gray-200">
+                    <span class="text-gray-600 font-medium">Last Login:</span>
+                    <span class="text-gray-800">@(Model.LastLogin.HasValue? Html.DisplayFor(model => Model.LastLogin) : Html.Raw("Never logged in"))</span>
+                </div>
+                @* Admin Status removed as requested *@
+            </div>
+
+            @* FIX: Changed to a 2x2 grid layout for buttons *@
+            <div class="grid grid-cols-2 gap-3 mt-8">
+                @* Using grid-cols-2 for 2 columns, gap-3 for spacing *@
+                @if (isOwnProfile || isAdmin) @* Allow edit/change password/delete if it's their own profile OR they are admin *@
+                {
+                    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning text-lg rounded-full">Edit Profile</a>
+                    <a asp-action="ChangePassword" asp-route-id="@Model.Id" class="btn btn-info text-lg rounded-full">Change Password</a>
+                    @if (isAdmin && !isOwnProfile) @* Only admin can delete other users, not themselves from this view *@
+                    {
+                        <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-danger text-lg rounded-full col-span-2">Delete User</a> @* This button spans both columns if present *@
+                    }
+                }
+                <a asp-controller="Products" asp-action="Index" class="btn btn-secondary text-lg rounded-full">Continue Shopping</a>
+                <a asp-action="ViewCart" asp-controller="Products" class="btn btn-success text-lg rounded-full">View My Cart</a>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-danger text-center" role="alert">
+            User profile not found. Please log in.
+        </div>
+    }
+</div>

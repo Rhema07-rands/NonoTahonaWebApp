@@ -1,0 +1,17 @@
+﻿@{
+    ViewData["Title"] = "Admin Dashboard";
+}
+
+<div class="container mx-auto px-4 my-8">
+    <h1 class="text-center text-purple-700 mb-6 text-4xl font-bold">Welcome to the Admin Dashboard!</h1>
+    <p class="text-center text-gray-600 text-lg mb-8">Use the sidebar on the left to navigate management sections.</p>
+
+    <div class="max-w-md mx-auto bg-white shadow-lg rounded-xl p-6 text-center">
+        <h3 class="text-xl font-semibold text-gray-800 mb-4">Quick Links</h3>
+        <div class="flex flex-col space-y-3">
+            <a asp-controller="Admin" asp-action="ManageUsers" class="btn btn-primary text-lg rounded-full">Go to User Management</a>
+            <a asp-controller="Admin" asp-action="ManageProducts" class="btn btn-success text-lg rounded-full">Go to Product Management</a>
+            <a asp-controller="Admin" asp-action="ManageSettings" class="btn btn-info text-lg rounded-full">Go to Settings</a>
+        </div>
+    </div>
+</div>

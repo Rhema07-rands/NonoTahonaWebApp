@@ -1,0 +1,148 @@
+﻿@model List<NonoTahonaWebApp.Models.CartItem>
+@using NonoTahonaWebApp.Data 
+@inject ApplicationDbContext Context 
+
+@{
+    ViewData["Title"] = "My Shopping Cart";
+    decimal cartSubtotal = 0;
+    decimal shippingFee = 0;
+
+    // Calculate subtotal
+    if (Model != null)
+    {
+        foreach (var item in Model)
+        {
+            if (item.Product != null)
+            {
+                cartSubtotal += (item.Product.Price * item.Quantity);
+            }
+        }
+    }
+
+    // Fetch shipping fee from AppSettings
+    var shippingFeeSetting = Context.AppSettings.FirstOrDefault(s => s.Key == "ShippingFee");
+    if (shippingFeeSetting != null && decimal.TryParse(shippingFeeSetting.Value, out decimal parsedShippingFee))
+    {
+        shippingFee = parsedShippingFee;
+    }
+    // If setting not found or invalid, shippingFee remains 0 (or you can set a hardcoded fallback)
+
+    decimal orderTotal = cartSubtotal + shippingFee;
+
+    // Helper function to format currency as Naira
+    Func<decimal?, string> FormatNaira = (amount) =>
+    {
+        if (amount == null) return "₦0.00";
+        return $"₦{amount.Value.ToString("N2")}"; // N2 for 2 decimal places, then prepend Naira symbol
+    };
+}
+@if (Model != null && Model.Any())
+{
+    <div class="container mx-auto px-4 my-8 flex-grow">
+        <h1 class="text-3xl font-bold text-purple-700 text-center mb-6">@ViewData["Title"]</h1>
+        <div class="flex flex-col md:flex-row gap-8">
+            <!-- Cart Items List -->
+            <div class="flex-1 bg-white shadow-lg rounded-xl p-6">
+                <h2 class="text-xl font-semibold text-gray-800 mb-4">Items in Your Cart</h2>
+                @if (Model != null && Model.Any())
+                {
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Product</th>
+                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Price</th>
+                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Quantity</th>
+                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Total</th>
+                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody class="bg-white divide-y divide-gray-200">
+                                @foreach (var item in Model)
+                                {
+                                    <tr>
+                                        <td class="px-6 py-4 whitespace-nowrap">
+                                            <div class="flex items-center">
+                                                <div class="flex-shrink-0 h-10 w-10">
+                                                    <img class="h-10 w-10 rounded-full object-cover"
+                                                         src="@(string.IsNullOrEmpty(item.Product?.ImageUrl) ? "https://placehold.co/40x40/e0e0e0/555555?text=IMG" : item.Product.ImageUrl)"
+                                                         alt="@item.Product?.Name"
+                                                         onerror="this.onerror=null;this.src='https://placehold.co/40x40/e0e0e0/555555?text=IMG';">
+                                                </div>
+                                                <div class="ml-4">
+                                                    <div class="text-sm font-medium text-gray-900">@Html.DisplayFor(modelItem => item.Product.Name)</div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                            @FormatNaira(item.Product?.Price)
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                            <form asp-action="UpdateCartItem" asp-controller="Products" method="post" class="flex items-center space-x-2">
+                                                <input type="hidden" name="productId" value="@item.ProductId" />
+                                                <input type="number" name="quantity" value="@item.Quantity" min="1"
+                                                       class="form-control w-20 rounded-md border-gray-300 shadow-sm focus:border-purple-500 focus:ring-purple-500 text-sm" />
+                                                <button type="submit" class="btn btn-outline-primary text-xs px-2 py-1 rounded-md">Update</button>
+                                            </form>
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm font-bold text-gray-900">
+                                            @FormatNaira(item.Product?.Price * item.Quantity)
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                            <form asp-action="RemoveFromCart" asp-controller="Products" method="post">
+                                                <input type="hidden" name="productId" value="@item.ProductId" />
+                                                <button type="submit" class="btn btn-danger text-xs px-2 py-1 rounded-md">Remove</button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <div class="alert alert-info text-center" role="alert">
+                        Your shopping cart is empty.
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+    <!-- Cart Summary Card -->
+    <section>
+        <div class="container mx-auto px-4 my-8 flex-grow">
+           <div class="flex-1 bg-white shadow-lg rounded-xl p-6">
+                <h3 class="text-xl font-semibold text-purple-700 mb-4">Cart Summary</h3>
+                <div class="flex justify-between items-center mb-2">
+                    <span class="text-gray-700">Subtotal:</span>
+                    <span class="font-bold text-gray-900">@FormatNaira(cartSubtotal)</span>
+                </div>
+                <div class="flex justify-between items-center mb-4">
+                    <span class="text-gray-700">Shipping:</span>
+                    <span class="font-bold text-green-500">@FormatNaira(shippingFee)</span>
+                </div>
+                <hr class="border-gray-200 mb-4" />
+                <div class="flex justify-between items-center mb-4">
+                    <span class="text-xl font-bold text-purple-700">Order Total:</span>
+                    <span class="text-xl font-bold text-purple-700">@FormatNaira(orderTotal)</span>
+                </div>
+            
+            <div class="grid grid-cols-2 gap-3 mt-8">
+                <button class="btn btn-primary w-full text-lg rounded-full">Proceed to Checkout</button>
+                <a asp-controller="Products" asp-action="Index" class="btn btn-secondary w-full text-lg rounded-full">Continue Shopping</a>
+            </div>
+           </div>
+        </div>
+    </section>
+}
+
+else
+{
+    <div class="alert alert-info text-center mt-8" role="alert">
+        Your shopping cart is empty. Time to add some delicious cakes!
+    </div>
+    <div class="text-center mt-4">
+        <a asp-controller="Products" asp-action="Index" class="btn btn-primary rounded-pill shadow-sm">Explore Our Cakes</a>
+    </div>
+}

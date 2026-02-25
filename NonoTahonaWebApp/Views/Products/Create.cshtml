@@ -1,0 +1,58 @@
+﻿@model NonoTahonaWebApp.Models.Product
+
+@{
+    ViewData["Title"] = "Add New Cake";
+}
+
+<h1 class="text-center text-success mb-4">Add New Cake (Admin)</h1>
+
+<div class="row">
+    <div class="col-md-8 offset-md-2">
+        <div class="card shadow-lg p-4 mt-4 rounded-lg border-0">
+            <div class="card-body">
+                <form asp-action="Create">
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                    <div class="form-group mb-3">
+                        <label asp-for="Name" class="form-label text-secondary"></label>
+                        <input asp-for="Name" class="form-control rounded-pill p-3" />
+                        <span asp-validation-for="Name" class="text-danger mt-1 d-block"></span>
+                    </div>
+                    <div class="form-group mb-3">
+                        <label asp-for="Description" class="form-label text-secondary"></label>
+                        <textarea asp-for="Description" class="form-control rounded-lg p-3" rows="3"></textarea>
+                        <span asp-validation-for="Description" class="text-danger mt-1 d-block"></span>
+                    </div>
+                    <div class="form-group mb-3">
+                        <label asp-for="Price" class="form-label text-secondary"></label>
+                        <input asp-for="Price" class="form-control rounded-pill p-3" type="number" step="0.01" />
+                        <span asp-validation-for="Price" class="text-danger mt-1 d-block"></span>
+                    </div>
+                    <div class="form-group mb-3">
+                        <label asp-for="ImageUrl" class="form-label text-secondary">Image URL (Optional)</label>
+                        <input asp-for="ImageUrl" class="form-control rounded-pill p-3" />
+                        <span asp-validation-for="ImageUrl" class="text-danger mt-1 d-block"></span>
+                    </div>
+                    <div class="form-group mb-4">
+                        <label asp-for="Category" class="form-label text-secondary"></label>
+                        <input asp-for="Category" class="form-control rounded-pill p-3" />
+                        <span asp-validation-for="Category" class="text-danger mt-1 d-block"></span>
+                    </div>
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-success btn-lg rounded-pill shadow-sm">Add Cake</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="mt-4 text-center">
+    <a asp-action="Index" asp-controller="Admin" class="btn btn-secondary rounded-pill">Back to Admin Dashboard</a>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

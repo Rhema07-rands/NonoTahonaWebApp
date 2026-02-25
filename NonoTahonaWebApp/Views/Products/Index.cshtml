@@ -1,0 +1,86 @@
+﻿@model IEnumerable<NonoTahonaWebApp.Models.Product>
+@using Microsoft.AspNetCore.Http
+
+@{
+    ViewData["Title"] = "Our Delicious Cakes!";
+    bool isAdmin = User.IsInRole("Admin");
+}
+
+@functions {
+    // Helper function to format currency as Naira
+    public string FormatNaira(decimal amount)
+    {
+        // Formats the decimal amount to a currency string with Naira symbol
+        // and two decimal places.
+        return $"₦{amount:N2}";
+    }
+}
+
+<div class="px-4 my-8 max-w-6xl mx-auto min-h-screen">
+    <h1 class="text-center text-purple-700 mb-6 text-4xl font-bold">@ViewData["Title"]</h1>
+
+    @if (isAdmin)
+    {
+        <div class="text-center mb-6">
+            <a asp-action="Create" class="inline-block bg-green-600 text-white text-lg rounded-full px-8 py-3 shadow-md hover:bg-green-700 hover:shadow-lg transition duration-300 ease-in-out text-center">Add New Cake</a>
+        </div>
+    }
+
+    @if (Model != null && Model.Any())
+    {
+        <!-- Grid columns: 2 columns on mobile (default), fixed 3 columns from medium (md) screens and up. -->
+        <div class="grid grid-cols-2 md:grid-cols-3 gap-6">
+            @foreach (var item in Model)
+            {
+                <div class="bg-white h-full shadow-lg rounded-xl overflow-hidden border-0 flex flex-col transform transition duration-300 ease-in-out hover:scale-105">
+                    <!-- Image height for mobile (default) is h-80 (320px), and for medium screens and up, it's md:h-96 (384px). -->
+                    <img src="@(string.IsNullOrEmpty(item.ImageUrl) ? "https://placehold.co/400x300/e0e0e0/555555?text=NO+IMAGE" : item.ImageUrl)"
+                         class="w-full h-80 md:h-96 object-cover" alt="@item.Name"
+                         onerror="this.onerror=null;this.src='https://placehold.co/400x300/e0e0e0/555555?text=NO+IMAGE';">
+                    <div class="p-6 flex flex-col justify-between flex-grow">
+                        <div>
+                            <h5 class="text-xl font-semibold text-gray-800 mb-2">@Html.DisplayFor(modelItem => item.Name)</h5>
+                            <p class="text-gray-600 mb-4 line-clamp-3">@Html.DisplayFor(modelItem => item.Description)</p>
+                        </div>
+                        <!-- This section now stacks price and buttons vertically -->
+                        <div class="pt-4 border-t border-gray-200 mt-auto flex flex-col items-start w-full">
+                            <span class="font-bold text-purple-700 text-2xl mb-3">@FormatNaira(item.Price)</span>
+                            <!-- Buttons are now in a 2-column grid -->
+                            <div class="grid grid-cols-2 gap-2 w-full">
+                                <a asp-action="Details" asp-route-id="@item.Id" class="inline-block bg-blue-500 text-white text-sm px-4 py-2 rounded-full hover:bg-blue-600 transition duration-200 text-center whitespace-nowrap">Details</a>
+                                @if (isAdmin)
+                                {
+                                    <!-- For admin, Edit and Delete will follow. Delete will wrap to the next row. -->
+                                    <a asp-action="Edit" asp-route-id="@item.Id" class="inline-block bg-yellow-500 text-white text-sm px-4 py-2 rounded-full hover:bg-yellow-600 transition duration-200 text-center whitespace-nowrap">Edit</a>
+                                    <a asp-action="Delete" asp-route-id="@item.Id" class="inline-block bg-red-500 text-white text-sm px-4 py-2 rounded-full hover:bg-red-600 transition duration-200 text-center whitespace-nowrap">Delete</a>
+                                }
+                                else
+                                {
+                                    <form asp-action="AddToCart" asp-controller="Products" method="post" class="inline-block col-span-1">
+                                        <input type="hidden" name="productId" value="@item.Id" />
+                                        <input type="hidden" name="quantity" value="1" />
+                                        <button type="submit" class="inline-block bg-purple-600 text-white text-sm px-4 py-2 rounded-full hover:bg-purple-700 transition duration-200 text-center whitespace-nowrap w-full">Add to Cart</button>
+                                    </form>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="bg-blue-100 text-blue-800 text-center p-6 rounded-lg shadow-md">
+            <p class="text-lg text-gray-700">No cakes available yet.</p>
+            @if (isAdmin)
+            {
+                <p class="text-md text-gray-600 mt-2">As an admin, you can add new products using the button above.</p>
+            }
+            else
+            {
+                <p class="text-md text-gray-600 mt-2">Please check back later for new arrivals!</p>
+            }
+        </div>
+    }
+</div>
